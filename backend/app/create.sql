@@ -22,6 +22,10 @@ CREATE TABLE IF NOT EXISTS Images (
     id INTEGER PRIMARY KEY, 
     wildlife_id INTEGER NOT NULL, 
     image_path TEXT NOT NULL,
+    caption TEXT,
+    location TEXT,
+    date DATE,
+    copyright TEXT,
     FOREIGN KEY (wildlife_id) REFERENCES Wildlife(id),
     UNIQUE (wildlife_id, image_path)
 );

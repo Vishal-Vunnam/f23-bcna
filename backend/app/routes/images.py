@@ -35,7 +35,8 @@ def get_image(filename):
 def add_image():
     """
     Add an image to a wildlife instance.
-    Requires wildlife_id and image_file
+    Required: wildlife_id and image_file
+    Optional: caption, location, date, copyright
     """
     wildlife_id = request.form.get("wildlife_id")
     image_file = request.files.get("image_file")
@@ -51,10 +52,19 @@ def add_image():
         return jsonify({"error": f"The file {image_file.filename} is not an image (its MIME type is {image_file.mimetype}, which doesn't start with 'image/')"}), 400
 
     saved_filename = save_file(image_file, current_app.config["IMAGE_UPLOAD_FOLDER"])
+    
+    # Get optional metadata
+    caption = request.form.get("caption")
+    location = request.form.get("location")
+    date = request.form.get("date")
+    copyright = request.form.get("copyright")
+
     # Insert the image and get its ID
     image_id = db_helpers.insert(
-        "INSERT INTO Images (wildlife_id, image_path) VALUES (?, ?)",
-        (wildlife_id, saved_filename)
+        """INSERT INTO Images 
+           (wildlife_id, image_path, caption, location, date, copyright) 
+           VALUES (?, ?, ?, ?, ?, ?)""",
+        (wildlife_id, saved_filename, caption, location, date, copyright)
     )
 
 
